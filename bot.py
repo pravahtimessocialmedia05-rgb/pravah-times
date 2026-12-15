@@ -12,8 +12,8 @@ import xml.etree.ElementTree as ET
 import requests
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-DAY_START = 6 * 60      # pehli post 06:00 IST
-GAP = 30                # minute
+DAY_START = 0           # din 00:00 IST se shuru
+GAP = 20                # minute
 AMAR = "https://www.amarujala.com/rss/"
 # Hindi sites ke general feeds. Jo feed band ho wo apne aap skip ho jati hai.
 GENERAL = [
@@ -49,10 +49,10 @@ CATS = {
     "cricket": {"own": [AMAR + "cricket.xml"], "words": CRICKET_WORDS},
     "international": {"own": [AMAR + "world.xml"], "words": WORLD_WORDS},
 }
-# 48 slots (har 30 minute, 24 ghante, subah 6 se agli subah 6 tak)
-SPECIAL = {4: "politics", 6: "indore", 10: "cricket", 12: "mp", 16: "international", 20: "politics",
-           26: "indore", 28: "cricket", 30: "mp", 34: "politics", 38: "international"}
-PLAN = [SPECIAL.get(i, "trending") for i in range(48)]
+# 72 slots (har 20 minute, 24 ghante)
+SPECIAL = {9: "politics", 15: "indore", 21: "international", 27: "politics", 30: "cricket",
+           36: "mp", 45: "international", 51: "indore", 57: "politics", 63: "mp", 69: "cricket"}
+PLAN = [SPECIAL.get(i, "trending") for i in range(72)]
 
 # Aarop aur sensitive khabrein auto-post nahi hongi
 SKIP = ["आरोप", "रेप", "दुष्कर्म", "बलात्कार", "आत्महत्या", "सुसाइड", "खुदकुशी", "अश्लील", "यौन",
@@ -277,7 +277,7 @@ def publish(text, link):
 
 def due(data):
     number, slot = current_slot(dt.datetime.now(IST))
-    return number < len(PLAN) and slot != data["last_slot"] and time.time() - data["last_time"] >= 15 * 60
+    return number < len(PLAN) and slot != data["last_slot"] and time.time() - data["last_time"] >= 10 * 60
 
 
 def gate():
