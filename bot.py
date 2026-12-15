@@ -91,7 +91,7 @@ def fetch(category):
             except (TypeError, ValueError):
                 continue
             age = dt.datetime.now(IST) - when
-            if item["title"] and item["link"] and item["link"] not in seen and age < dt.timedelta(hours=24):
+            if item["title"] and item["link"] and item["link"] not in seen and age < dt.timedelta(hours=8):
                 seen.add(item["link"])
                 items.append((when, item))
     return [i for _, i in sorted(items, key=lambda x: x[0], reverse=True)]
