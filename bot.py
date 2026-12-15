@@ -5,7 +5,6 @@ import html
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -16,7 +15,7 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 DAY_START = 6 * 60      # pehli post 06:00 IST
 GAP = 30                # minute
 AMAR = "https://www.amarujala.com/rss/"
-# Hindi sites ke general feeds (11 sites). Jo feed band ho wo apne aap skip ho jati hai.
+# Hindi sites ke general feeds. Jo feed band ho wo apne aap skip ho jati hai.
 GENERAL = [
     AMAR + "breaking-news.xml",                                        # Amar Ujala
     AMAR + "india-news.xml",
@@ -50,10 +49,10 @@ CATS = {
     "cricket": {"own": [AMAR + "cricket.xml"], "words": CRICKET_WORDS},
     "international": {"own": [AMAR + "world.xml"], "words": WORLD_WORDS},
 }
-# 40 slots (har 30 minute, subah 6 se raat 2 baje tak): indore 2, mp 2, politics 3, international 2, cricket 2, baaki India trending
+# 48 slots (har 30 minute, 24 ghante, subah 6 se agli subah 6 tak)
 SPECIAL = {4: "politics", 6: "indore", 10: "cricket", 12: "mp", 16: "international", 20: "politics",
            26: "indore", 28: "cricket", 30: "mp", 34: "politics", 38: "international"}
-PLAN = [SPECIAL.get(i, "trending") for i in range(40)]
+PLAN = [SPECIAL.get(i, "trending") for i in range(48)]
 
 # Aarop aur sensitive khabrein auto-post nahi hongi
 SKIP = ["आरोप", "रेप", "दुष्कर्म", "बलात्कार", "आत्महत्या", "सुसाइड", "खुदकुशी", "अश्लील", "यौन",
@@ -278,7 +277,7 @@ def publish(text, link):
 
 def due(data):
     number, slot = current_slot(dt.datetime.now(IST))
-    return number < len(PLAN) and slot != data["last_slot"] and time.time() - data["last_time"] >= 25 * 60
+    return number < len(PLAN) and slot != data["last_slot"] and time.time() - data["last_time"] >= 15 * 60
 
 
 def gate():
@@ -329,39 +328,8 @@ def main():
     print("Koi nayi khabar nahi mili.")
 
 
-def push_history():
-    """history.json GitHub par save, taaki agla run yaad rakhe ki kya post ho chuka."""
-    for cmd in (["git", "config", "user.name", "pravah-bot"],
-                ["git", "config", "user.email", "bot@users.noreply.github.com"],
-                ["git", "add", "history.json"], ["git", "commit", "-m", "history"],
-                ["git", "pull", "--rebase"], ["git", "push"]):
-        subprocess.run(cmd, capture_output=True)
-
-
-def loop(minutes=340, pause=120):
-    """Lagbhag 6 ghante chalta hai: har 2 minute dekhta hai ki post ka time hua ya nahi."""
-    global DOWN
-    end = time.time() + minutes * 60
-    while time.time() < end:
-        _cache.clear()
-        DOWN = False
-        try:
-            before = load()["last_slot"]
-            if due(load()):
-                main()
-                if load()["last_slot"] != before:
-                    push_history()
-        except SystemExit as e:
-            print("Ruka:", e)
-        except Exception as e:
-            print("Galti (aage chalta rahega):", str(e)[:200])
-        time.sleep(pause)
-
-
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "gate":
         gate()
-    elif len(sys.argv) > 1 and sys.argv[1] == "loop":
-        loop()
     else:
         main()
