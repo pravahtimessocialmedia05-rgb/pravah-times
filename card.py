@@ -194,7 +194,4 @@ bot.write_post = write_post
 bot.publish = publish
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "loop":
-        bot.loop()
-    else:
-        bot.main()
+    bot.main()
