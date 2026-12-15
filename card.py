@@ -4,6 +4,7 @@ import datetime as dt
 import html
 import os
 import re
+import sys
 import time
 
 import requests
@@ -24,51 +25,46 @@ STYLES = [  # (link ka hissa, label, rang)
 ]
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
-:root{--c:__COLOR__;--y:#FFE14D}
+:root{--c:__COLOR__;--y:#FFE14D;--ink:#0E1430}
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1080px;height:1350px;position:relative;overflow:hidden;color:#fff;
- font-family:'Noto Sans Devanagari','Noto Sans','Noto Color Emoji',sans-serif;
- background:linear-gradient(168deg,var(--c) 0%,color-mix(in srgb,var(--c) 55%,#0B1026) 30%,#0B1026 68%,#060918 100%)}
-.blob{position:absolute;border-radius:50%;filter:blur(2px)}
-.b1{width:700px;height:700px;right:-260px;top:-240px;background:rgba(255,255,255,.16)}
-.b2{width:420px;height:420px;right:-120px;top:-100px;background:rgba(255,255,255,.12)}
-.b3{width:520px;height:520px;left:-260px;bottom:140px;background:color-mix(in srgb,var(--c) 45%,transparent)}
-.dots{position:absolute;inset:0;opacity:.10;background-image:radial-gradient(#fff 2px,transparent 2px);background-size:44px 44px}
-.wrap{position:absolute;inset:0 0 128px 0;padding:54px 64px 0;display:flex;flex-direction:column}
-.top{display:flex;justify-content:space-between;align-items:center;height:170px}
-.logo{background:#fff;border-radius:30px;padding:14px;height:160px;min-width:160px;display:flex;align-items:center;justify-content:center;
- box-shadow:0 16px 44px rgba(0,0,0,.4)}
-.logo img{max-height:132px;max-width:380px;object-fit:contain}
-.chips{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
-.chip{padding:6px 32px;border-radius:50px;font-size:36px;font-weight:800;line-height:1.5}
-.cat{background:#fff;color:var(--c);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.live{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700}
-.live i{width:18px;height:18px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 7px rgba(255,59,48,.35)}
-.mid{flex:1;min-height:0;display:flex;align-items:center;margin:20px 0 8px}
-.bar{width:14px;align-self:stretch;margin:14px 34px 14px 0;border-radius:10px;background:linear-gradient(var(--y),#fff)}
-.txt{flex:1;min-width:0}
-.ico{font-size:96px;line-height:1.1;margin-bottom:6px}
-#h{font-weight:800;line-height:1.38;-webkit-text-stroke:1.5px currentColor;text-shadow:0 6px 28px rgba(0,0,0,.5)}
-#h b{color:var(--y);font-weight:800}
-.pts{display:flex;flex-direction:column;gap:16px;margin-bottom:26px}
-.pt{display:flex;gap:20px;align-items:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);
- border-radius:26px;padding:18px 26px}
-.pt .e{font-size:50px;line-height:1}
-.pt span{font-size:35px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.foot{position:absolute;left:0;right:0;bottom:0;height:128px;background:#fff;color:#0B1026;
- display:flex;align-items:center;justify-content:space-between;padding:0 64px;border-top:12px solid var(--y)}
-.foot .d{font-size:36px;font-weight:700}
-.foot .f{font-size:36px;font-weight:800;color:var(--c)}
-</style></head><body><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="dots"></div>
+ font-family:'Noto Sans Devanagari','Noto Sans','Noto Color Emoji',sans-serif;background:#0B1230}
+.hero{position:absolute;left:0;top:0;width:1080px;height:560px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}
+.hero:before{content:"";position:absolute;right:-140px;top:-160px;width:620px;height:620px;border-radius:50%;background:rgba(255,255,255,.16)}
+.hero:after{content:"";position:absolute;right:140px;top:90px;width:260px;height:260px;border-radius:50%;background:rgba(0,0,0,.14)}
+.dots{position:absolute;left:0;right:0;top:560px;bottom:0;opacity:.08;background-image:radial-gradient(#fff 2px,transparent 2px);background-size:40px 40px}
+.wrap{position:absolute;inset:0 0 112px 0;padding:50px 56px 0;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;align-items:center;height:172px}
+.logo{background:#fff;border-radius:30px;padding:14px;height:160px;min-width:160px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.logo img{max-height:132px;max-width:400px;object-fit:contain}
+.tags{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.tag{font-size:36px;font-weight:800;padding:6px 34px;border-radius:14px;line-height:1.5}
+.cat{background:#fff;color:var(--c)}
+.live{background:#E11D2E;color:#fff;font-size:31px;display:flex;align-items:center;gap:12px}
+.live i{width:16px;height:16px;border-radius:50%;background:#fff}
+.card{position:relative;flex:1;min-height:0;margin-top:92px;background:#fff;color:var(--ink);border-radius:44px;
+ padding:92px 52px 44px;display:flex;align-items:center;box-shadow:0 30px 70px rgba(0,0,0,.45);border-bottom:16px solid var(--c)}
+.ico{position:absolute;left:44px;top:-64px;width:132px;height:132px;border-radius:50%;background:var(--y);
+ display:flex;align-items:center;justify-content:center;font-size:74px;border:8px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#h{font-weight:800;line-height:1.36;width:100%;-webkit-text-stroke:1px currentColor}
+#h b{font-weight:800;background:linear-gradient(transparent 52%,var(--y) 52%);padding:0 6px;margin:0 -6px}
+.pts{display:flex;flex-direction:column;gap:14px;margin-top:30px}
+.pt{display:flex;align-items:center;gap:22px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:26px;padding:16px 26px}
+.pt .n{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c);color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pt span{font-size:35px;font-weight:600;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foot{position:absolute;left:0;right:0;bottom:0;height:112px;background:var(--c);display:flex;align-items:center;justify-content:space-between;padding:0 56px;border-top:10px solid var(--y)}
+.foot div{font-size:36px;font-weight:800}
+</style></head><body><div class="hero"></div><div class="dots"></div>
 <div class="wrap">
- <div class="top">__LOGO__<div class="chips"><div class="chip cat">__LABEL__</div><div class="chip live"><i></i>ताज़ा खबर</div></div></div>
- <div class="mid" id="mid"><div class="bar"></div><div class="txt"><div class="ico">__ICON__</div><div id="h">__HEAD__</div></div></div>
+ <div class="hdr">__LOGO__<div class="tags"><div class="tag cat">__LABEL__</div><div class="tag live"><i></i>ताज़ा खबर</div></div></div>
+ <div class="card" id="card"><div class="ico">__ICON__</div><div id="h">__HEAD__</div></div>
  <div class="pts">__POINTS__</div>
+ <div style="height:30px"></div>
 </div>
-<div class="foot"><div class="d">__DATE__</div><div class="f">रोज़ाना ताज़ा खबरें 🔔</div></div>
+<div class="foot"><div>__DATE__</div><div>रोज़ाना ताज़ा खबरें 🔔</div></div>
 <script>
-function fit(){const h=document.getElementById('h'),mid=document.getElementById('mid');
- const max=mid.clientHeight-130;let s=108;
+function fit(){const h=document.getElementById('h'),card=document.getElementById('card');
+ const max=card.clientHeight-92-44-6;let s=104;
  while(s>44){h.style.fontSize=s+'px';if(h.offsetHeight<=max)break;s-=4}}
 fit();
 </script></body></html>"""
@@ -120,8 +116,8 @@ def render(post, link, logo=None):
     from playwright.sync_api import sync_playwright
     label, color = next(((l, c) for k, l, c in STYLES if k in link), ("ट्रेंडिंग", "#FF3B4E"))
     icon, head, points = parse(post)
-    pts = "".join(f'<div class="pt"><div class="e">{html.escape(e)}</div><span>{html.escape(t)}</span></div>'
-                  for e, t in points)
+    pts = "".join(f'<div class="pt"><div class="n">{i}</div><span>{html.escape(t)}</span></div>'
+                  for i, (e, t) in enumerate(points, 1))
     page = (PAGE.replace("__COLOR__", color).replace("__LABEL__", label)
             .replace("__ICON__", html.escape(icon)).replace("__HEAD__", hook_html(head))
             .replace("__POINTS__", pts).replace("__LOGO__", load_logo() if logo is None else logo)
@@ -198,4 +194,7 @@ bot.write_post = write_post
 bot.publish = publish
 
 if __name__ == "__main__":
-    bot.main()
+    if len(sys.argv) > 1 and sys.argv[1] == "loop":
+        bot.loop()
+    else:
+        bot.main()
