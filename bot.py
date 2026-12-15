@@ -126,6 +126,7 @@ Niyam:
 - Maut ya haadse ki khabar mein sawaal aur jashn wale emoji mat lagao.
 - "बड़ी खबर सामने आई है" jaisi khokhli lines nahi, seedha asli baat batao.
 - Kul 380 characters se kam.
+- Poori post mein sirf ek sawaal (💬 wala). Emoji khabar se match karein.
 - Sirf post likho, aur kuch nahi.
 
 Category: {category}
@@ -143,7 +144,6 @@ Jankari: {item['description']}"""
     post = "".join(p.get("text", "") for p in parts if not p.get("thought")).replace("**", "").strip()
     if not post:
         return None
-    post += "\n\n📰 स्रोत: अमर उजाला"
     # AI ne koi naya number joda to post reject
     extra = numbers(post) - numbers(item["title"] + " " + item["description"])
     if extra or length(post) > 490 or any(word in post for word in SKIP):
@@ -155,7 +155,7 @@ Jankari: {item['description']}"""
 def publish(text, link):
     token = os.environ["THREADS_TOKEN"]
     r = requests.post(THREADS + "threads", timeout=60, data={
-        "media_type": "TEXT", "text": text, "link_attachment": link, "access_token": token})
+        "media_type": "TEXT", "text": text, "access_token": token})
     if not r.ok:
         sys.exit(f"Threads error {r.status_code}: {r.text[:500]}")
     time.sleep(30)
