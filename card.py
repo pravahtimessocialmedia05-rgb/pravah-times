@@ -24,25 +24,42 @@ STYLES = [  # (link ka hissa, label, rang)
     ("technology", "टेक", "#6366F1"),
 ]
 
-FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/mukta/{}.ttf"
+# Headline: Khand (news wala bold look), baaki text: Mukta
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/{}.ttf"
+FONTS = (  # (file, CSS family, weight)
+    ("khand/Khand-Bold", "HeadCard", 700),
+    ("mukta/Mukta-ExtraBold", "MuktaCard", 800),
+    ("mukta/Mukta-SemiBold", "MuktaCard", 600),
+)
 _fonts = {}
+
+# ZWJ (\u200d) sirf emoji ke saath hatta hai, kyunki Hindi ke kuch akshar bhi use karte hain
+_EMOJI = "[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\u203C\u2049]"
+EMOJI_RE = re.compile(
+    f"(?:[0-9#*]\ufe0f?\u20e3|{_EMOJI}(?:\ufe0f|\u200d|\u20e3|[\U000E0020-\U000E007F]|{_EMOJI})*)")
+
+
+def strip_emoji(text):
+    """Saare emoji hatata hai, line breaks waise hi rehte hain."""
+    text = EMOJI_RE.sub("", text)
+    return "\n".join(re.sub(r"[ \t]{2,}", " ", l).strip() for l in text.split("\n")).strip()
 
 
 def font_css():
-    """Mukta (Hindi ke liye) fonts ek baar download karke page mein jod dete hain."""
+    """Hindi fonts ek baar download karke page mein jod dete hain."""
     css = ""
-    for name, weight in (("Mukta-ExtraBold", 800), ("Mukta-SemiBold", 600)):
-        if name not in _fonts:
+    for path, family, weight in FONTS:
+        if path not in _fonts:
             try:
-                r = requests.get(FONT_URL.format(name), timeout=40)
+                r = requests.get(FONT_URL.format(path), timeout=40)
                 r.raise_for_status()
-                _fonts[name] = base64.b64encode(r.content).decode()
+                _fonts[path] = base64.b64encode(r.content).decode()
             except Exception as e:
-                print(f"Font nahi mila ({name}): {e}")
-                _fonts[name] = ""
-        if _fonts[name]:
-            css += ("@font-face{font-family:'MuktaCard';font-weight:%d;"
-                    "src:url(data:font/ttf;base64,%s) format('truetype')}" % (weight, _fonts[name]))
+                print(f"Font nahi mila ({path}): {e}")
+                _fonts[path] = ""
+        if _fonts[path]:
+            css += ("@font-face{font-family:'%s';font-weight:%d;"
+                    "src:url(data:font/ttf;base64,%s) format('truetype')}" % (family, weight, _fonts[path]))
     return css
 
 
@@ -51,7 +68,7 @@ __FONTS__
 :root{--r:#c8102e}
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1080px;height:1350px;background:#fff;color:#111;display:flex;flex-direction:column;overflow:hidden;
- font-family:'MuktaCard','Mukta','Noto Sans Devanagari','Noto Sans','Noto Color Emoji',sans-serif}
+ font-family:'MuktaCard','Mukta','Noto Sans Devanagari','Noto Sans',sans-serif}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:43px 43px 0}
 .brk{background:var(--r);color:#fff;padding:11px 27px;font-weight:800;font-size:54px;line-height:1.3;white-space:nowrap}
 .logo img{display:block;height:130px;max-width:486px;object-fit:contain}
@@ -59,61 +76,42 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 43px 54px}
 .content{flex:1;min-height:0;margin:32px 0;border:4px solid #d5d8de;border-radius:22px;padding:40px 44px;
  display:flex;flex-direction:column;justify-content:center;overflow:hidden;position:relative}
 .content:before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--r)}
-.tag{align-self:flex-start;color:var(--r);border:3px solid var(--r);border-radius:40px;padding:2px 26px;font-weight:800;font-size:34px;line-height:1.5;margin-bottom:22px}
-#h{font-weight:800;line-height:1.4;color:#111}
-#h b{color:var(--r);font-weight:800}
-#h .q{color:var(--r);font-weight:800;font-size:1.15em;line-height:0}
-#h .e{font-size:.85em;margin-right:12px}
-.pts{margin-top:30px;border-top:4px solid #eceef2;padding-top:24px;display:flex;flex-direction:column;gap:16px}
-.pt{display:flex;gap:18px;align-items:flex-start;font-weight:600;font-size:38px;line-height:1.45;color:#2a2f3a}
-.pt i{flex:none;width:18px;height:18px;margin-top:20px;background:var(--r);border-radius:3px}
-.pt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#h{font-family:'HeadCard','MuktaCard','Noto Sans Devanagari',sans-serif;font-weight:700;line-height:1.38;color:#111}
+#h b{color:var(--r);font-weight:700}
+#h .q{color:var(--r);font-size:1.15em;line-height:0}
 footer{font-weight:600;font-size:36px;border-top:6px solid var(--r);padding-top:26px;display:flex;justify-content:space-between}
 footer span:last-child{color:var(--r);font-weight:800}
 </style></head><body>
 <div class="bar"><div class="brk">BREAKING NEWS</div><div class="logo">__LOGO__</div></div>
 <main>
- <div class="content" id="box"><div id="h">__HEAD__</div>__POINTS__</div>
+ <div class="content" id="box"><div id="h">__HEAD__</div></div>
  <footer><span>निष्पक्ष • सटीक • तेज़ &nbsp;|&nbsp; pravahtimes.com</span><span>__DATE__</span></footer>
 </main>
 <script>
 function fit(){const h=document.getElementById('h'),box=document.getElementById('box');
- let s=104;while(s>40){h.style.fontSize=s+'px';if(box.scrollHeight<=box.clientHeight+1)break;s-=3}}
+ let s=128;while(s>44){h.style.fontSize=s+'px';if(box.scrollHeight<=box.clientHeight+1)break;s-=3}}
 fit();
 </script></body></html>"""
 
 
-def split_emoji(line):
-    """Line ke shuru ka emoji alag, baaki text alag."""
-    i = 0
-    while i < len(line):
-        c = line[i]
-        if c.isalnum() or "ऀ" <= c <= "ॿ":
-            break
-        i += 1
-    return line[:i].strip(), line[i:].strip()
-
-
 def parse(post):
     lines = [l.strip() for l in post.strip().splitlines() if l.strip()]
-    icon, head = split_emoji(lines[0])
-    head = re.sub(r"#\S+", "", head).strip()
+    head = strip_emoji(re.sub(r"#\S+", "", lines[0]))
     points = []
     for l in lines[1:]:
         if l.startswith("#") or l.startswith("💬") or l.endswith("?"):
             continue
-        e, t = split_emoji(l)
+        t = strip_emoji(l)
         if t:
-            points.append((e or "📌", t))
-    return icon or "📰", head, points[:2]
+            points.append(t)
+    return head, points[:2]
 
 
-def hook_html(head, icon=""):
+def hook_html(head):
     words = head.split()
     n = max(2, round(len(words) * 0.4)) if len(words) > 3 else 1
-    e = f'<span class="e">{html.escape(icon)}</span>' if icon else ""
-    q = '<span class="q">“</span>'
-    return f"{e}{q}<b>{html.escape(' '.join(words[:n]))}</b> {html.escape(' '.join(words[n:]))}<span class=\"q\">”</span>"
+    q1, q2 = '<span class="q">“</span>', '<span class="q">”</span>'
+    return f"{q1}<b>{html.escape(' '.join(words[:n]))}</b> {html.escape(' '.join(words[n:]))}{q2}"
 
 
 def load_logo():
@@ -129,14 +127,12 @@ def load_logo():
 
 def render(post, link, logo=None):
     from playwright.sync_api import sync_playwright
-    label = next((l for k, l, col in STYLES if k in link), "ट्रेंडिंग")
-    icon, head, points = parse(post)
-    pts = ""
-    if points and len(head.split()) + len(points[0][1].split()) <= 30:
-        head = head.rstrip(" .।") + "। " + points[0][1]
-    page = (PAGE.replace("__FONTS__", font_css()).replace("__LABEL__", label)
-            .replace("__HEAD__", hook_html(head, icon))
-            .replace("__POINTS__", pts).replace("__LOGO__", load_logo() if logo is None else logo)
+    head, points = parse(post)
+    if points and len(head.split()) + len(points[0].split()) <= 30:
+        head = head.rstrip(" .।") + "। " + points[0]
+    page = (PAGE.replace("__FONTS__", font_css())
+            .replace("__HEAD__", hook_html(head))
+            .replace("__LOGO__", load_logo() if logo is None else logo)
             .replace("__DATE__", dt.datetime.now(bot.IST).strftime("%d.%m.%Y")))
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -184,12 +180,13 @@ def write_post(item, category):
 
 def publish(text, link):
     token = os.environ["THREADS_TOKEN"]
+    clean = strip_emoji(text)  # caption mein emoji rakhne hon to: clean = text
     up = None
     try:
         up = upload(render(text, link))
         time.sleep(10)
         r = requests.post(bot.THREADS + "threads", timeout=60, data={
-            "media_type": "IMAGE", "image_url": up[0], "text": text, "access_token": token})
+            "media_type": "IMAGE", "image_url": up[0], "text": clean, "access_token": token})
         r.raise_for_status()
         creation = r.json()["id"]
         time.sleep(30)
@@ -200,7 +197,7 @@ def publish(text, link):
     except Exception as e:
         # error mein token na chhape
         print("Image nahi gayi, sirf text ja raha hai:", str(e).replace(token, "***"))
-        text_publish(text, link)
+        text_publish(clean, link)
     finally:
         if up:
             remove(*up[1:])
