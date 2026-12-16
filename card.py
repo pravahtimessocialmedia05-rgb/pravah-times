@@ -45,6 +45,11 @@ def strip_emoji(text):
     return "\n".join(re.sub(r"[ \t]{2,}", " ", l).strip() for l in text.split("\n")).strip()
 
 
+def clean_image_text(text):
+    """Sirf image ke liye: emoji aur ! hatata hai."""
+    return strip_emoji(re.sub("[!！]", " ", text))
+
+
 def font_css():
     """Hindi fonts ek baar download karke page mein jod dete hain."""
     css = ""
@@ -96,12 +101,12 @@ fit();
 
 def parse(post):
     lines = [l.strip() for l in post.strip().splitlines() if l.strip()]
-    head = strip_emoji(re.sub(r"#\S+", "", lines[0]))
+    head = clean_image_text(re.sub(r"#\S+", "", lines[0]))
     points = []
     for l in lines[1:]:
         if l.startswith("#") or l.startswith("💬") or l.endswith("?"):
             continue
-        t = strip_emoji(l)
+        t = clean_image_text(l)
         if t:
             points.append(t)
     return head, points[:2]
@@ -180,13 +185,12 @@ def write_post(item, category):
 
 def publish(text, link):
     token = os.environ["THREADS_TOKEN"]
-    clean = strip_emoji(text)  # caption mein emoji rakhne hon to: clean = text
     up = None
     try:
         up = upload(render(text, link))
         time.sleep(10)
         r = requests.post(bot.THREADS + "threads", timeout=60, data={
-            "media_type": "IMAGE", "image_url": up[0], "text": clean, "access_token": token})
+            "media_type": "IMAGE", "image_url": up[0], "text": text, "access_token": token})
         r.raise_for_status()
         creation = r.json()["id"]
         time.sleep(30)
@@ -197,7 +201,7 @@ def publish(text, link):
     except Exception as e:
         # error mein token na chhape
         print("Image nahi gayi, sirf text ja raha hai:", str(e).replace(token, "***"))
-        text_publish(clean, link)
+        text_publish(text, link)
     finally:
         if up:
             remove(*up[1:])
