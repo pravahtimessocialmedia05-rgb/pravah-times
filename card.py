@@ -24,48 +24,61 @@ STYLES = [  # (link ka hissa, label, rang)
     ("technology", "टेक", "#6366F1"),
 ]
 
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/mukta/{}.ttf"
+_fonts = {}
+
+
+def font_css():
+    """Mukta (Hindi ke liye) fonts ek baar download karke page mein jod dete hain."""
+    css = ""
+    for name, weight in (("Mukta-ExtraBold", 800), ("Mukta-SemiBold", 600)):
+        if name not in _fonts:
+            try:
+                r = requests.get(FONT_URL.format(name), timeout=40)
+                r.raise_for_status()
+                _fonts[name] = base64.b64encode(r.content).decode()
+            except Exception as e:
+                print(f"Font nahi mila ({name}): {e}")
+                _fonts[name] = ""
+        if _fonts[name]:
+            css += ("@font-face{font-family:'MuktaCard';font-weight:%d;"
+                    "src:url(data:font/ttf;base64,%s) format('truetype')}" % (weight, _fonts[name]))
+    return css
+
+
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
-:root{--c:__COLOR__;--y:#FFE14D;--ink:#0E1430}
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:1080px;height:1350px;position:relative;overflow:hidden;color:#fff;
- font-family:'Noto Sans Devanagari','Noto Sans','Noto Color Emoji',sans-serif;background:#0B1230}
-.hero{position:absolute;left:0;top:0;width:1080px;height:560px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}
-.hero:before{content:"";position:absolute;right:-140px;top:-160px;width:620px;height:620px;border-radius:50%;background:rgba(255,255,255,.16)}
-.hero:after{content:"";position:absolute;right:140px;top:90px;width:260px;height:260px;border-radius:50%;background:rgba(0,0,0,.14)}
-.dots{position:absolute;left:0;right:0;top:560px;bottom:0;opacity:.08;background-image:radial-gradient(#fff 2px,transparent 2px);background-size:40px 40px}
-.wrap{position:absolute;inset:0 0 112px 0;padding:50px 56px 0;display:flex;flex-direction:column}
-.hdr{display:flex;justify-content:space-between;align-items:center;height:172px}
-.logo{background:#fff;border-radius:30px;padding:14px;height:160px;min-width:160px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
-.logo img{max-height:132px;max-width:400px;object-fit:contain}
-.tags{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
-.tag{font-size:36px;font-weight:800;padding:6px 34px;border-radius:14px;line-height:1.5}
-.cat{background:#fff;color:var(--c)}
-.live{background:#E11D2E;color:#fff;font-size:31px;display:flex;align-items:center;gap:12px}
-.live i{width:16px;height:16px;border-radius:50%;background:#fff}
-.card{position:relative;flex:1;min-height:0;margin-top:92px;background:#fff;color:var(--ink);border-radius:44px;
- padding:92px 52px 44px;display:flex;align-items:center;box-shadow:0 30px 70px rgba(0,0,0,.45);border-bottom:16px solid var(--c)}
-.ico{position:absolute;left:44px;top:-64px;width:132px;height:132px;border-radius:50%;background:var(--y);
- display:flex;align-items:center;justify-content:center;font-size:74px;border:8px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-#h{font-weight:800;line-height:1.36;width:100%;-webkit-text-stroke:1px currentColor}
-#h b{font-weight:800;background:linear-gradient(transparent 52%,var(--y) 52%);padding:0 6px;margin:0 -6px}
-.pts{display:flex;flex-direction:column;gap:14px;margin-top:30px}
-.pt{display:flex;align-items:center;gap:22px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:26px;padding:16px 26px}
-.pt .n{flex:none;width:62px;height:62px;border-radius:50%;background:var(--c);color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.pt span{font-size:35px;font-weight:600;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.foot{position:absolute;left:0;right:0;bottom:0;height:112px;background:var(--c);display:flex;align-items:center;justify-content:space-between;padding:0 56px;border-top:10px solid var(--y)}
-.foot div{font-size:36px;font-weight:800}
-</style></head><body><div class="hero"></div><div class="dots"></div>
-<div class="wrap">
- <div class="hdr">__LOGO__<div class="tags"><div class="tag cat">__LABEL__</div><div class="tag live"><i></i>ताज़ा खबर</div></div></div>
- <div class="card" id="card"><div class="ico">__ICON__</div><div id="h">__HEAD__</div></div>
- <div class="pts">__POINTS__</div>
- <div style="height:30px"></div>
-</div>
-<div class="foot"><div>__DATE__</div><div>रोज़ाना ताज़ा खबरें 🔔</div></div>
+__FONTS__
+:root{--r:#c8102e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;background:#fff;color:#111;display:flex;flex-direction:column;overflow:hidden;
+ font-family:'MuktaCard','Mukta','Noto Sans Devanagari','Noto Sans','Noto Color Emoji',sans-serif}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:43px 43px 0}
+.brk{background:var(--r);color:#fff;padding:11px 27px;font-weight:800;font-size:54px;line-height:1.3;white-space:nowrap}
+.logo img{display:block;height:130px;max-width:486px;object-fit:contain}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 43px 54px}
+.content{flex:1;min-height:0;margin:32px 0;border:4px solid #d5d8de;border-radius:22px;padding:40px 44px;
+ display:flex;flex-direction:column;justify-content:center;overflow:hidden;position:relative}
+.content:before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--r)}
+.tag{align-self:flex-start;color:var(--r);border:3px solid var(--r);border-radius:40px;padding:2px 26px;font-weight:800;font-size:34px;line-height:1.5;margin-bottom:22px}
+#h{font-weight:800;line-height:1.4;color:#111}
+#h b{color:var(--r);font-weight:800}
+#h .q{color:var(--r);font-weight:800;font-size:1.15em;line-height:0}
+#h .e{font-size:.85em;margin-right:12px}
+.pts{margin-top:30px;border-top:4px solid #eceef2;padding-top:24px;display:flex;flex-direction:column;gap:16px}
+.pt{display:flex;gap:18px;align-items:flex-start;font-weight:600;font-size:38px;line-height:1.45;color:#2a2f3a}
+.pt i{flex:none;width:18px;height:18px;margin-top:20px;background:var(--r);border-radius:3px}
+.pt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+footer{font-weight:600;font-size:36px;border-top:6px solid var(--r);padding-top:26px;display:flex;justify-content:space-between}
+footer span:last-child{color:var(--r);font-weight:800}
+</style></head><body>
+<div class="bar"><div class="brk">BREAKING NEWS</div><div class="logo">__LOGO__</div></div>
+<main>
+ <div class="content" id="box"><div id="h">__HEAD__</div>__POINTS__</div>
+ <footer><span>निष्पक्ष • सटीक • तेज़ &nbsp;|&nbsp; pravahtimes.com</span><span>__DATE__</span></footer>
+</main>
 <script>
-function fit(){const h=document.getElementById('h'),card=document.getElementById('card');
- const max=card.clientHeight-92-44-6;let s=104;
- while(s>44){h.style.fontSize=s+'px';if(h.offsetHeight<=max)break;s-=4}}
+function fit(){const h=document.getElementById('h'),box=document.getElementById('box');
+ let s=104;while(s>40){h.style.fontSize=s+'px';if(box.scrollHeight<=box.clientHeight+1)break;s-=3}}
 fit();
 </script></body></html>"""
 
@@ -95,10 +108,12 @@ def parse(post):
     return icon or "📰", head, points[:2]
 
 
-def hook_html(head):
+def hook_html(head, icon=""):
     words = head.split()
     n = max(2, round(len(words) * 0.4)) if len(words) > 3 else 1
-    return f"<b>{html.escape(' '.join(words[:n]))}</b> {html.escape(' '.join(words[n:]))}"
+    e = f'<span class="e">{html.escape(icon)}</span>' if icon else ""
+    q = '<span class="q">“</span>'
+    return f"{e}{q}<b>{html.escape(' '.join(words[:n]))}</b> {html.escape(' '.join(words[n:]))}<span class=\"q\">”</span>"
 
 
 def load_logo():
@@ -106,20 +121,21 @@ def load_logo():
         r = requests.get(LOGO, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
         r.raise_for_status()
         mime = r.headers.get("content-type", "image/jpeg").split(";")[0]
-        return f'<div class="logo"><img src="data:{mime};base64,{base64.b64encode(r.content).decode()}"></div>'
+        return f'<img src="data:{mime};base64,{base64.b64encode(r.content).decode()}">'
     except Exception as e:
         print(f"Logo nahi mila: {e}")
-        return '<div></div>'
+        return ""
 
 
 def render(post, link, logo=None):
     from playwright.sync_api import sync_playwright
-    label, color = next(((l, c) for k, l, c in STYLES if k in link), ("ट्रेंडिंग", "#FF3B4E"))
+    label = next((l for k, l, col in STYLES if k in link), "ट्रेंडिंग")
     icon, head, points = parse(post)
-    pts = "".join(f'<div class="pt"><div class="n">{i}</div><span>{html.escape(t)}</span></div>'
-                  for i, (e, t) in enumerate(points, 1))
-    page = (PAGE.replace("__COLOR__", color).replace("__LABEL__", label)
-            .replace("__ICON__", html.escape(icon)).replace("__HEAD__", hook_html(head))
+    pts = ""
+    if points and len(head.split()) + len(points[0][1].split()) <= 30:
+        head = head.rstrip(" .।") + "। " + points[0][1]
+    page = (PAGE.replace("__FONTS__", font_css()).replace("__LABEL__", label)
+            .replace("__HEAD__", hook_html(head, icon))
             .replace("__POINTS__", pts).replace("__LOGO__", load_logo() if logo is None else logo)
             .replace("__DATE__", dt.datetime.now(bot.IST).strftime("%d.%m.%Y")))
     with sync_playwright() as p:
@@ -128,7 +144,7 @@ def render(post, link, logo=None):
         pg.set_content(page)
         pg.evaluate("document.fonts.ready")
         pg.evaluate("fit()")
-        data = pg.screenshot(type="jpeg", quality=88)
+        data = pg.screenshot(type="jpeg", quality=90)
         browser.close()
     return data
 
@@ -194,4 +210,7 @@ bot.write_post = write_post
 bot.publish = publish
 
 if __name__ == "__main__":
-    bot.main()
+    if len(sys.argv) > 1 and sys.argv[1] == "loop":
+        bot.loop()
+    else:
+        bot.main()
